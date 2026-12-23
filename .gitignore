@@ -42,4 +42,7 @@ crash.*.log
 override.tf
 override.tf.json
 .terraform/
-.terraform.lock.hcl
+
+# Hugo build output
+/app/public/
+/app/.hugo_build.lock
