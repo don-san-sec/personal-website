@@ -17,6 +17,13 @@ resource "aws_cloudfront_function" "rewrite" {
     function handler(event) {
       var request = event.request;
       var uri = request.uri;
+      if (request.headers.host.value === 'www.${local.domain_name}') {
+        return {
+          statusCode: 301,
+          statusDescription: 'Moved Permanently',
+          headers: { location: { value: 'https://${local.domain_name}' + uri } }
+        };
+      }
       if (uri.endsWith('/')) {
         request.uri = uri + 'index.html';
       } else if (uri.split('/').pop().indexOf('.') === -1) {
@@ -42,7 +49,7 @@ resource "aws_cloudfront_distribution" "cdn" {
   enabled             = true
   default_root_object = "index.html"
 
-  aliases = [local.domain_name]
+  aliases = [local.domain_name, "www.${local.domain_name}"]
 
   default_cache_behavior {
     allowed_methods            = ["GET", "HEAD"]
@@ -77,7 +84,7 @@ resource "aws_cloudfront_distribution" "cdn" {
   }
 
   viewer_certificate {
-    acm_certificate_arn      = local.ssl_certificate_arn
+    acm_certificate_arn      = aws_acm_certificate_validation.cert.certificate_arn
     ssl_support_method       = "sni-only"
     minimum_protocol_version = "TLSv1.2_2021"
   }
