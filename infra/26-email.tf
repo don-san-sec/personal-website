@@ -31,3 +31,11 @@ resource "aws_route53_record" "spf" {
   allow_overwrite = true
   records         = ["v=spf1 include:spf.messagingengine.com ?all"]
 }
+
+resource "aws_route53_record" "dmarc" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = "_dmarc.${local.domain_name}"
+  type    = "TXT"
+  ttl     = 3600
+  records = ["v=DMARC1; p=none;"]
+}
